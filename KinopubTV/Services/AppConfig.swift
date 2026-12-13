@@ -6,11 +6,11 @@ import Foundation
 /// Его можно переопределить в разделе «Профиль» (ключ UserDefaults `kinopub.apiBase`)
 /// или переменной окружения `KINOPUB_API_BASE` при запуске из Xcode.
 enum AppConfig {
-    static let defaultAPIBase = "https://api.kinopub.com"
+    // Local patch: kinopub.com is a parked domain not run by the service; only the real API host
+    // may receive the access token.
+    static let defaultAPIBase = "https://api.service-kp.com"
 
-    /// Известные адреса API: основной и зеркало. Основной домен у части
-    /// провайдеров не резолвится, поэтому берём первый отвечающий.
-    static let knownAPIBases = [defaultAPIBase, "https://api.service-kp.com"]
+    static let knownAPIBases = [defaultAPIBase]
 
     private static let resolvedKey = "kinopub.resolvedApiBase"
 
