@@ -4,8 +4,8 @@ import Foundation
 /// продолжение из истории.
 @MainActor
 enum Playback {
-    /// Доля, после которой серия/фильм считаются досмотренными.
-    static let watchedThreshold = 0.95
+    /// Досмотрено = `progress` равен 1: до конца осталось меньше `WatchRule.endTolerance`.
+    static let watchedThreshold = 1.0
 
     // MARK: - Movies
 

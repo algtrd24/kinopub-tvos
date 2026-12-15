@@ -154,11 +154,10 @@ struct VideoFile: Codable {
     /// Время остановки фильма в секундах (0 — не начато).
     var watchTime: Int { max(watching?.time ?? 0, 0) }
 
-    /// Доля просмотра (0…1).
+    /// Доля просмотра (0…1); 1 — досмотрено (см. `WatchRule`).
     var progress: Double {
         if watched == 1 { return 1 }
-        guard let duration, duration > 0 else { return 0 }
-        return min(max(Double(watchTime) / Double(duration), 0), 1)
+        return WatchRule.progress(time: watchTime, duration: duration)
     }
 
     struct MediaFile: Codable {
@@ -217,8 +216,7 @@ struct Season: Codable {
         /// Доля просмотра серии (0…1).
         var progress: Double {
             if watched == 1 { return 1 }
-            guard let duration, duration > 0 else { return 0 }
-            return min(max(Double(watchTime) / Double(duration), 0), 1)
+            return WatchRule.progress(time: watchTime, duration: duration)
         }
 
         /// Название на русском (обрезаем транскрипцию).
@@ -302,14 +300,13 @@ struct HistoryEntry: Codable, Identifiable {
     }
 
     var progress: Double {
-        guard let time, let duration = media?.duration, duration > 0 else { return 0 }
-        return min(max(Double(time) / Double(duration), 0), 1)
+        WatchRule.progress(time: time ?? 0, duration: media?.duration)
     }
 
     /// Начато, но не досмотрено.
     var isInProgress: Bool {
         let p = progress
-        return p > 0.01 && p < 0.98
+        return p > 0.01 && p < 1
     }
 
     var lastSeenDate: Date {
@@ -362,6 +359,21 @@ extension Array where Element == HistoryEntry {
             }
         }
         return latest.values.sorted { a, b in (a.lastSeen ?? 0) > (b.lastSeen ?? 0) }
+    }
+}
+
+/// Когда фильм или серия считаются досмотренными: осталось меньше 8% длины,
+/// но не меньше 1 и не больше 3 минут (титры). То же правило, что в приложении для iPad.
+enum WatchRule {
+    static func endTolerance(_ duration: Double) -> Double {
+        min(min(max(duration * 0.08, 60), 180), duration * 0.5)
+    }
+
+    /// Доля просмотра 0…1; досмотренное — ровно 1.
+    static func progress(time: Int, duration: Int?) -> Double {
+        guard let duration, duration > 0, time > 0 else { return 0 }
+        let d = Double(duration), t = Double(time)
+        return t >= d - endTolerance(d) ? 1 : min(t / d, 1)
     }
 }
 

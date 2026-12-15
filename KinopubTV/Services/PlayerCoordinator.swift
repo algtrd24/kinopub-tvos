@@ -187,7 +187,7 @@ final class PlayerCoordinator: NSObject, ObservableObject {
         updateUpNextAction()
     }
 
-    /// Кнопка «Следующая серия» в последние 45 секунд серии.
+    /// Кнопка «Следующая серия» с момента, когда серия уже считается досмотренной (титры).
     private func updateUpNextAction() {
         guard let controller, let current, let next = current.upNext.first,
               let item = player?.currentItem else { return }
@@ -195,7 +195,7 @@ final class PlayerCoordinator: NSObject, ObservableObject {
         let time = item.currentTime().seconds
         guard duration.isFinite, duration > 60 else { return }
 
-        let shouldShow = duration - time <= 45
+        let shouldShow = duration - time <= WatchRule.endTolerance(duration)
         if shouldShow, controller.contextualActions.isEmpty {
             let title = next.subtitle.map { "Следующая серия · \($0)" } ?? "Следующая серия"
             controller.contextualActions = [

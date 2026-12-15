@@ -25,8 +25,7 @@ final class MetadataService: ObservableObject {
         let alternativeType = type == "series" ? "movie" : "series"
 
         // В API есть IMDb ID — сначала пробуем точное совпадение без поиска.
-        if let imdb = item.imdb {
-            let id = "tt\(imdb)"
+        if let id = Self.imdbID(item) {
             if let artwork = await resolve(type: type, alternativeType: alternativeType, id: id) {
                 return artwork
             }
@@ -82,6 +81,11 @@ final class MetadataService: ObservableObject {
         let finalLogo = logo ?? cinemetaLogo
         guard finalLogo != nil || backdrop != nil else { return nil }
         return Artwork(logo: finalLogo, backdrop: backdrop)
+    }
+
+    /// IMDb хранит номер с ведущими нулями до 7 цифр: 114709 → tt0114709.
+    static func imdbID(_ item: KinopubItem) -> String? {
+        item.imdb.map { String(format: "tt%07d", $0) }
     }
 
     /// Русский логотип из TMDB (язык `ru`), если задан API-ключ и он есть.
